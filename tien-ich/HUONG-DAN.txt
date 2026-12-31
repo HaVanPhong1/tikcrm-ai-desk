@@ -1,0 +1,13 @@
+TIỆN ÍCH NHẬN TÀI KHOẢN TIKCRM
+
+Việc của nó: khi bạn đăng nhập tài khoản nào trên chat.tikcrm.net, app Bàn trực tự chuyển sang tài khoản đó.
+Nó chỉ gửi token tới app trên chính máy này (localhost:3900), không gửi đi nơi nào khác.
+
+CÀI (một lần, cho Chrome hoặc Edge)
+1. Mở chrome://extensions (Edge: edge://extensions)
+2. Bật "Chế độ dành cho nhà phát triển" (Developer mode)
+3. Bấm "Tải tiện ích đã giải nén" (Load unpacked), chọn thư mục tien-ich này
+4. Mở app bằng start.bat, rồi mở hoặc tải lại trang chat.tikcrm.net
+
+Đừng xóa hay dời thư mục này sau khi cài.
+Nếu đổi PORT trong .env, sửa số 3900 trong file nen.js rồi bấm tải lại tiện ích.

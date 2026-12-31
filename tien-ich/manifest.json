@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "Bàn trực tin nhắn - nhận tài khoản TikCRM",
+  "version": "1.0",
+  "description": "Báo cho app Bàn trực trên máy này biết tài khoản TikCRM nào đang đăng nhập. Không gửi đi nơi nào khác.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA61JqM6loqfnv7BZufOlHzFzohI/YrMN+2lLRQ1nXbymBaqcczXyyEwUb+AH6VRa9pA22hXlj1x33nWEW1JP0FIT4Cves7CxonnEnn2UxPdaOinPet0NBLbJywlGe4LZLgrHntUzQFeyveC00ROSw9vyYuulUTJfclCZHDuDZiVyaLbwFKmJj75ZIYsqDOkjLYODMc/diDp0zxxPpcnBl3v+emB7bcLIA3+bi3o2KW6h3W7PciMVna4RtSbvkecdmH2AVY94bjSUVW/yPuKvHTEwjDnBDc/WCxwykLw+8a52TiRp8S7RBYpkiP4SQuNwk3eXUSjAiaTLrNWfnt5AvXwIDAQAB",
+  "host_permissions": ["http://localhost/*"],
+  "background": { "service_worker": "nen.js" },
+  "content_scripts": [{ "matches": ["https://chat.tikcrm.net/*"], "js": ["trang.js"], "run_at": "document_idle" }]
+}

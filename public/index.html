@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bàn trực tin nhắn</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body class="ux">
+<header class="top">
+  <h1><span class="long">Bàn trực tin nhắn</span><span class="short">Bàn trực</span></h1>
+  <span id="demo" class="chip" hidden>Dữ liệu giả</span>
+  <span id="conn" class="conn" role="status">Đang kết nối</span>
+  <span id="reqs" class="muted"></span>
+  <span class="grow"></span>
+  <button id="accBtn" class="btn quiet" type="button" title="Đổi hoặc thêm tài khoản TikCRM"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5c.8-3.6 3.5-5.5 7-5.5s6.2 1.9 7 5.5"/></svg><span id="accName"></span></button>
+  <button id="pause" class="btn" type="button" title="Dừng hoặc bật lại AI ở mọi shop"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg><span id="pauseText">Dừng AI</span></button>
+  <button id="openToday" class="btn quiet" type="button" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>Việc hôm nay</span><b id="todayCount" class="num" hidden></b></button>
+  <button id="openReport" class="btn quiet" type="button" title="Tỷ lệ trả lời trong 24 giờ, lý do khách phàn nàn, món bị phàn nàn nhiều" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19.5v-6M12 19.5v-14M19 19.5v-9"/></svg><span>Báo cáo</span></button>
+  <button id="openLog" class="btn quiet" type="button" title="AI và bạn đã gửi gì, shop nào đang lỗi"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h.01M4 12h.01M4 18h.01M9 6h11M9 12h11M9 18h11"/></svg><span>Nhật ký</span></button>
+  <button id="openSettings" class="btn quiet" type="button" title="Nối AI, nhập kiến thức, chọn chế độ từng shop"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg><span>Cài đặt</span></button>
+  <button id="helpBtn" class="btn quiet" type="button" title="Hướng dẫn dùng app" aria-label="Hướng dẫn dùng app" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.7 9.6a2.4 2.4 0 1 1 3.5 2.2c-.8.4-1.2.9-1.2 1.8M12 16.6h.01"/></svg></button>
+  <!-- Lucian UX/UI Prompt #219 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#219 -->
+  <button id="theme" class="u219-tg" type="button"><svg class="u219-sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3" fill="currentColor"/><g stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M8 1.5v1.4M8 13.1v1.4M1.5 8h1.4M13.1 8h1.4M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1"/></g></svg><svg class="u219-moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.8A5.6 5.6 0 0 1 6.2 2.5a5.6 5.6 0 1 0 7.3 7.3z" fill="currentColor"/></svg></button>
+</header>
+<div id="banner" class="banner" role="alert" hidden><span id="bannerText" class="grow"></span><button id="bannerAi" class="btn" type="button">Chọn AI</button></div>
+<main id="main">
+  <section class="list" aria-label="Hội thoại">
+    <div class="filters">
+      <div class="search" role="search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="q" type="text" placeholder="Tìm khách, nội dung, shop" aria-label="Tìm hội thoại" autocomplete="off" spellcheck="false"><button id="qClear" class="iconBtn" type="button" aria-label="Xóa tìm kiếm"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <select id="shop" aria-label="Lọc theo shop"></select>
+      <!-- Lucian UX/UI Prompt #416 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#416 -->
+      <div id="tabs" class="u416-tl tabs" role="group" aria-label="Lọc theo trạng thái"></div>
+    </div>
+    <ul id="convs"></ul>
+  </section>
+  <section class="chat" aria-label="Nội dung chat">
+    <!-- Lucian UX/UI Prompt #440 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#440 -->
+    <div id="empty" class="empty">
+      <svg class="u440-il" viewBox="0 0 160 120" aria-hidden="true"><ellipse class="sh" cx="80" cy="116" rx="50" ry="5"/><path class="sp" d="M138 22l1.8 4.4 4.4 1.8-4.4 1.8-1.8 4.4-1.8-4.4-4.4-1.8 4.4-1.8z"/><path class="sp" d="M20 40l1.4 3.4 3.4 1.4-3.4 1.4-1.4 3.4-1.4-3.4-3.4-1.4 3.4-1.4z"/><path class="sp" d="M128 70l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z"/><g class="fol"><path class="bk" d="M28 34a8 8 0 0 1 8-8h22a6 6 0 0 1 4.6 2.2l4.6 5.8H124a8 8 0 0 1 8 8v58a8 8 0 0 1-8 8H36a8 8 0 0 1-8-8z"/><path class="fr" d="M22 56a8 8 0 0 1 8-8h100a8 8 0 0 1 8 8.6l-4.4 44a8 8 0 0 1-8 7.4H34.4a8 8 0 0 1-8-7.4z"/><path class="fh" d="M30 48h100a8 8 0 0 1 8 8.6l-.3 3H22.1l-.1-3.6A8 8 0 0 1 30 48z"/></g></svg>
+      <b id="emptyTitle"></b><p id="emptyText" class="muted"></p><button id="emptyGo" class="u440-go" type="button">Mở tin mới nhất cần làm</button>
+    </div>
+    <div id="chat" hidden>
+      <div class="chatHead">
+        <button id="back" class="iconBtn" type="button" aria-label="Quay lại danh sách"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"/></svg></button>
+        <span id="cAvatar"></span>
+        <div class="who"><b id="cName"></b><span class="shopLine"><span id="cShop" class="muted cut"></span><button id="cKnow" type="button" title="Thông tin riêng của shop này để AI dùng khi trả lời"></button></span></div>
+        <!-- Lucian UX/UI Prompt #433 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#433 -->
+        <label class="u433-row u433-sw-row" title="Dịch cả đoạn chat sang tiếng Việt, gồm tin của khách và tin của shop"><span id="viText">Dịch đoạn chat</span><input id="viToggle" class="u433-in" type="checkbox" role="switch"><span class="u433-sw" aria-hidden="true"></span></label>
+        <div class="mode"><span class="muted">AI ở shop này</span><div id="cMode" class="u416-tl" role="group" aria-label="Chế độ AI ở shop này"></div></div>
+        <button id="infoBtn" class="btn" type="button" title="Đơn hàng của khách này" aria-expanded="false" aria-controls="side"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"/></svg><span>Đơn hàng</span></button>
+      </div>
+      <div id="care" class="care" aria-label="Kế hoạch chăm sóc khách này" hidden></div>
+      <div id="msgs" class="msgs" tabindex="0" aria-label="Tin nhắn"></div>
+      <div id="draft" class="draft" hidden></div>
+      <!-- Lucian UX/UI Prompt #028 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#028 -->
+      <form id="form" class="u028"><div class="u028-box">
+        <textarea id="text" class="u028-ta" rows="1" maxlength="2000" placeholder="Gõ câu trả lời, hoặc gõ ý bằng tiếng Việt để AI viết lại" aria-label="Câu trả lời"></textarea>
+        <div class="u028-foot"><button id="redo" class="btn soft" type="button" title="Ô trống: AI tự soạn. Đã gõ ý: AI viết ý đó bằng ngôn ngữ của khách"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4l1.7 5.3L18 11l-5.3 1.7L11 18l-1.7-5.3L4 11l5.3-1.7zM18.5 15.5v5M16 18h5"/></svg><span id="redoText">Soạn bằng AI</span></button><button id="skip" class="btn quiet" type="button" title="Không trả lời tin này, bỏ bản nháp">Bỏ qua</button><button id="viInfo" class="btn quiet" type="button" title="Khách muốn gì và bản dịch câu trả lời" aria-expanded="false" aria-controls="draft">Xem tiếng Việt</button>
+          <span class="u028-ring" aria-hidden="true" title="TikTok cho tối đa 2000 ký tự mỗi tin"><svg viewBox="0 0 30 30"><circle class="bg" cx="15" cy="15" r="12"/><circle class="fg" cx="15" cy="15" r="12"/></svg><span id="count" class="u028-left"></span></span><span class="u028-sep" aria-hidden="true"></span>
+          <button id="send" class="u028-send" type="submit" title="Gửi ngay cho khách" data-key="Ctrl Enter"><span id="sendText">Gửi cho khách</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4 3.5 10.5l6.5 3 3 6.5zM10 13.5 20 4"/></svg></button></div>
+      </div></form>
+    </div>
+  </section>
+  <aside id="side" class="side" aria-label="Đơn hàng của khách"><div class="sideHead"><h2>Đơn hàng</h2><button id="sideClose" class="iconBtn" type="button" aria-label="Đóng đơn hàng"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div id="orders" class="muted">Chọn hội thoại để xem đơn.</div></aside>
+</main>
+<dialog id="settings" aria-labelledby="setTitle">
+  <header class="setHead"><h2 id="setTitle">Cài đặt</h2><button id="setClose" class="iconBtn" type="button" aria-label="Đóng cài đặt"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+  <div class="setBody">
+    <nav class="setNav" aria-label="Mục cài đặt">
+      <button type="button" data-pane="ai"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4l1.7 5.3L18 11l-5.3 1.7L11 18l-1.7-5.3L4 11l5.3-1.7zM18.5 15.5v5M16 18h5"/></svg><b>Nhà cung cấp AI</b><span id="navAi"></span></button>
+      <button type="button" data-pane="know"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h11a3 3 0 0 1 3 3v12H8a3 3 0 0 1-3-3zM5 16.5a3 3 0 0 1 3-3h11"/></svg><b>Kiến thức</b><span id="navKnow"></span></button>
+      <button type="button" data-pane="mode"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v9h16v-9M3 9l2-5h14l2 5a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0"/></svg><b>Chế độ từng shop</b><span id="navMode"></span></button>
+      <button type="button" data-pane="acc"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5c.8-3.6 3.5-5.5 7-5.5s6.2 1.9 7 5.5"/></svg><b>Tài khoản TikCRM</b><span id="navAcc"></span></button>
+      <button id="navAlertBtn" type="button" data-pane="alert" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/></svg><b>Báo ra điện thoại</b><span id="navAlert"></span></button>
+    </nav>
+    <section class="pane" data-pane="ai" id="aiPane" aria-label="Nhà cung cấp AI">
+      <div id="aiLive" hidden>
+        <div class="paneHead"><h3>Nhà cung cấp AI</h3><p>AI này đang soạn câu trả lời cho khách.</p></div>
+        <div class="card aiCard">
+          <div class="cardTop"><div class="grow"><strong id="liveName"></strong></div><span id="liveChip" class="chip"></span></div>
+          <p id="liveFault" class="note warn" hidden></p>
+          <div class="field"><label for="liveModel" id="liveModelLabel">Model</label><select id="liveModel"></select><span class="muted">Chọn model khác là dùng ngay, không cần nhập lại key.</span></div>
+          <div id="liveFoot" class="actions"><button id="liveTest" class="btn" type="button">Kiểm tra lại</button></div>
+        </div>
+        <div id="keyBox"><h4 class="aiGroup">Key đã lưu</h4><ul id="keyList" class="card"></ul></div>
+        <div class="actions"><button id="liveAdd" class="btn soft" type="button">Thêm hãng AI khác</button></div>
+      </div>
+      <div id="aiChoose" hidden>
+        <div class="paneHead"><h3 id="chooseTitle"></h3><p id="chooseText"></p></div>
+        <div id="aiTiles"></div>
+        <div class="actions"><button id="chooseMore" class="btn" type="button">Xem thêm hãng khác</button></div>
+        <div class="actions" id="chooseFoot"><button id="chooseBack" class="btn quiet" type="button">Quay lại</button></div>
+      </div>
+      <form id="aiForm" hidden>
+        <div class="paneHead"><h3 id="editTitle"></h3><p id="aiNote"></p></div>
+        <label class="field" id="aiUrlRow">Địa chỉ API<input id="aiUrl" type="text" inputmode="url" spellcheck="false" autocomplete="off"></label>
+        <div class="field"><div class="labelRow"><label for="aiKey" id="aiKeyLabel">API key</label><a id="aiKeyLink" target="_blank" rel="noopener noreferrer"></a></div>
+          <div id="keySaved" class="saved"><span id="keyTail"></span><button id="keyChange" class="btn" type="button">Thay key</button></div>
+          <div id="keyEdit" class="join"><input id="aiKey" type="password" spellcheck="false" autocomplete="off"><button id="keyShow" class="btn" type="button" aria-pressed="false">Hiện</button></div></div>
+        <div class="field"><div class="labelRow"><label for="aiModel" id="aiModelLabel">Model</label><button id="aiReload" class="linkBtn" type="button">Tải lại danh sách</button></div><select id="aiModel" aria-describedby="aiHint"></select>
+          <input id="aiModelText" type="text" spellcheck="false" autocomplete="off" aria-label="Tên model" placeholder="Tên model đúng như trên trang của hãng" hidden>
+          <span id="aiHint" class="muted" role="status"></span></div>
+        <div class="actions formFoot" id="aiFoot"><button id="aiMain" class="btn primary" type="submit">Kết nối</button><button id="aiSkip" class="btn" type="button" hidden>Vẫn lưu</button><span class="grow"></span><button id="editBack" class="btn" type="button">Quay lại</button></div>
+      </form>
+      <div id="aiMsg" class="result" role="status" hidden></div>
+    </section>
+    <form class="pane" data-pane="know" id="knowForm" aria-label="Kiến thức" hidden>
+      <div class="paneHead"><h3>Kiến thức cho AI</h3><p>AI chỉ dùng thông tin ghi ở đây, đơn hàng và sản phẩm. Thiếu thông tin thì AI chuyển cho người.</p></div>
+      <label class="field">Áp dụng cho<select id="knowShop"></select></label>
+      <p id="knowHint" class="muted"></p>
+      <div class="field fill"><div class="labelRow"><label for="knowledge">Nội dung</label><span id="knowCount" class="muted"></span></div>
+        <textarea id="knowledge" maxlength="30000"></textarea></div>
+      <label class="field inline"><span>Chờ khách nhắn xong rồi mới soạn</span><span><input id="debounce" type="number" min="1" max="60" required> giây</span></label>
+      <div id="knowGet" class="getRow" hidden><button id="knowPull" class="btn soft" type="button">Lấy từ sản phẩm khách hỏi</button><span class="muted">Lấy tối đa 8 sản phẩm khách hỏi hoặc đã mua ở shop này.</span></div>
+      <div class="actions formFoot"><button id="knowSave" class="btn primary" type="submit">Lưu kiến thức</button><span id="knowState" class="muted" role="status"></span></div>
+    </form>
+    <form class="pane" data-pane="mode" id="modeForm" aria-label="Chế độ từng shop" hidden>
+      <div class="paneHead"><h3>Chế độ từng shop</h3><p>Tự gửi: khách nhắn xong, AI chờ vài giây rồi trả lời thẳng, nhưng chỉ ở những bước bạn để AI tự làm. Tin có ảnh luôn chờ bạn duyệt. Việc cần bạn xử lý vẫn nằm ở mục Cần người. Khi bật, AI cũng trả lời các khách nhắn trong 7 ngày qua mà chưa ai trả lời.</p></div>
+      <label class="u433-row accFollow"><input id="yieldBot" class="u433-in" type="checkbox" role="switch" aria-describedby="yieldNote"><span class="u433-sw" aria-hidden="true"></span><span>Nhường khách mà bot TikCRM đã trả lời</span></label>
+      <p id="yieldNote" class="muted">App đợi bot khoảng 30 giây. Bot trả lời được thì app không soạn nữa và khách ra khỏi danh sách chờ. Khách nhờ hủy đơn, đổi địa chỉ, báo hàng lỗi hoặc sức khỏe thì app mở ca để bạn làm tiếp. Lời chào và tin mẫu đơn hàng không tính là trả lời.</p>
+      <div id="modeDefault"></div>
+      <div id="stepBox" hidden><h4>AI tự làm ở bước nào</h4><p class="muted">Chỉ có tác dụng ở shop để Tự gửi. Bước chưa bật thì AI soạn nháp chờ bạn duyệt.</p><div id="stepList"></div><h4>Chế độ từng shop</h4></div>
+      <div class="modeTools"><input id="modeQ" type="search" placeholder="Tìm shop" aria-label="Tìm shop"><label class="u433-row"><input id="modeOwn" class="u433-in" type="checkbox"><span class="u433-cb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5.5 12.5 4 4 9-9.5"/></svg></span>Chỉ shop có chế độ riêng</label></div>
+      <div id="modes"></div>
+      <div class="actions formFoot"><button id="modeSave" class="btn primary" type="submit">Lưu chế độ</button><span id="modeState" class="muted" role="status"></span></div>
+    </form>
+    <section class="pane" data-pane="acc" aria-label="Tài khoản TikCRM" hidden>
+      <div class="paneHead"><h3>Tài khoản TikCRM</h3><p>App chạy một tài khoản mỗi lúc. Mỗi tài khoản có hội thoại, kiến thức và chế độ shop riêng. Tài khoản không được chọn thì app không nhận tin và không tự gửi.</p></div>
+      <ul id="accList" class="card"></ul>
+      <label class="u433-row accFollow"><input id="accFollow" class="u433-in" type="checkbox" role="switch"><span class="u433-sw" aria-hidden="true"></span><span>Tự chuyển theo tài khoản đang đăng nhập trên web</span></label>
+      <p id="accWeb" class="muted"></p>
+      <form id="accForm" class="field"><label for="accToken">Thêm tài khoản bằng token</label><div class="join"><input id="accToken" type="password" spellcheck="false" autocomplete="off" required><button id="accAdd" class="btn" type="submit">Thêm và chuyển</button></div><span class="muted">Không cần mục này nếu đã cài tiện ích trình duyệt.</span></form>
+    </section>
+    <section class="pane" data-pane="alert" aria-label="Báo ra điện thoại" hidden>
+      <div class="paneHead"><h3>Báo ra điện thoại</h3><p>Điện thoại nhận tin khi có ca rất gấp, khách còn dưới 6 giờ hoặc quá 24 giờ, AI bị lỗi, hoặc TikCRM hết phiên đăng nhập. App trên máy này phải đang chạy.</p></div>
+      <label class="u433-row accFollow"><input id="alertOn" class="u433-in" type="checkbox" role="switch"><span class="u433-sw" aria-hidden="true"></span><span>Báo ra điện thoại</span></label>
+      <div id="alertBox" hidden>
+        <ol class="alertSteps"><li>Cài ứng dụng miễn phí <b>ntfy</b> từ App Store hoặc Google Play.</li><li>Mở ntfy, bấm dấu cộng, nhập mã kênh này:<span class="alertCode"><code id="alertTopic"></code><button id="alertCopy" class="btn" type="button">Sao chép</button></span></li><li>Bấm Gửi thử và xem điện thoại.</li></ol>
+        <p id="alertErr" class="note warn" role="status" hidden></p>
+        <div class="actions"><button id="alertTest" class="btn primary" type="button">Gửi thử</button><button id="alertNew" class="btn" type="button">Đổi mã kênh</button></div>
+      </div>
+      <p class="muted alertNote">Tin báo đi qua máy chủ ntfy.sh và chỉ có tên shop cùng loại việc, không có tên khách, nội dung chat hay đơn hàng. Ai biết mã kênh đều đọc được tin báo, nên đừng đưa mã cho người ngoài.</p>
+    </section>
+  </div>
+</dialog>
+<dialog id="log" aria-labelledby="logTitle"><header class="setHead"><h2 id="logTitle">Nhật ký</h2><button id="refresh" class="btn" type="button" title="Lấy tin mới từ TikTok về TikCRM. App tự làm việc này theo giờ">Sync TikTok ngay</button><button id="logClose" class="iconBtn" type="button" aria-label="Đóng nhật ký"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header><ol id="logList"></ol></dialog>
+<dialog id="help" aria-labelledby="helpTitle"><header class="setHead"><h2 id="helpTitle">Hướng dẫn</h2><button id="helpClose" class="iconBtn" type="button" aria-label="Đóng hướng dẫn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+  <div class="helpBody">
+    <h3>Cài đặt lần đầu</h3><ol id="helpStart"></ol>
+    <div class="helpTour"><span>Xem từng nút trên màn hình dùng để làm gì.</span><button id="helpTour" class="btn primary" type="button">Đi một vòng</button></div>
+    <h3>Trạng thái của khách</h3><ul id="helpStatus" class="helpList"></ul>
+    <h3>Ai đã gửi tin</h3><ul id="helpSender" class="helpList"></ul>
+    <h3>Thao tác nhanh</h3><ul class="helpList"><li><b><kbd>Ctrl</kbd> <kbd>Enter</kbd></b><span>Gửi câu trả lời.</span></li><li><b>Chuột phải vào tin</b><span>Dịch hoặc sao chép tin đó.</span></li><li><b>Bấm vào ảnh</b><span>Xem ảnh lớn.</span></li></ul>
+  </div></dialog>
+<dialog id="ask" aria-labelledby="askTitle" aria-describedby="askText"><h2 id="askTitle"></h2><p id="askText"></p><div class="actions"><button id="askNo" class="btn" type="button"></button><button id="askYes" class="btn primary" type="button"></button></div></dialog>
+<dialog id="sizes" aria-labelledby="sizeTitle"><header class="setHead"><h2 id="sizeTitle">Bảng size</h2><button id="sizeClose" class="iconBtn" type="button" aria-label="Đóng bảng size"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+  <div class="sizeBody"><p id="sizeName" class="muted"></p><p id="sizeState" role="status"></p><div class="sizeCols"><div id="sizePic"></div><div id="sizeEdit"></div></div></div>
+  <div class="actions formFoot sizeFoot"><button id="sizeSave" class="btn primary" type="button">Lưu số đo</button><button id="sizeRead" class="btn" type="button">Đọc lại bằng AI</button></div></dialog>
+<dialog id="today" aria-labelledby="todayTitle"><header class="setHead"><h2 id="todayTitle">Việc hôm nay</h2><button id="todayClose" class="iconBtn" type="button" aria-label="Đóng việc hôm nay"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header><div id="todayList"></div></dialog>
+<dialog id="report" aria-labelledby="repTitle"><header class="setHead"><h2 id="repTitle">Báo cáo</h2><div id="repDays" class="repDays" role="group" aria-label="Khoảng thời gian"><button class="btn quiet" type="button" data-days="7">7 ngày</button><button class="btn quiet" type="button" data-days="30">30 ngày</button></div><button id="repCsv" class="btn" type="button" title="Tải file mở được bằng Excel">Tải về</button><button id="repClose" class="iconBtn" type="button" aria-label="Đóng báo cáo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header><div id="repBody"></div></dialog>
+<dialog id="case" aria-labelledby="caseTitle"><header class="setHead"><h2 id="caseTitle"></h2><button id="caseClose" class="iconBtn" type="button" aria-label="Đóng cửa sổ ca sự cố"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+  <div class="caseBody"><p id="caseWho" class="muted"></p><div id="caseFacts" class="due"></div><label class="field">Lý do<select id="caseReason"></select></label><p id="caseHint" class="note warn"></p>
+    <ul id="caseNotes" class="u087-log"></ul><label class="field">Ghi chú hoặc quyết định của bạn<textarea id="caseNote" rows="3" maxlength="500" placeholder="Ví dụ: đồng ý hoàn tiền, đã duyệt trên TikCRM"></textarea></label></div>
+  <div class="actions formFoot sizeFoot"><button id="caseSave" class="btn primary" type="button">Lưu</button><button id="caseTell" class="btn soft" type="button" title="AI viết quyết định này thành tin cho khách. Bạn xem lại rồi mới gửi">AI viết tin báo khách</button><span class="grow"></span><button id="caseEnd" class="btn" type="button">Đóng ca</button></div></dialog>
+<dialog id="viewer" aria-label="Xem ảnh"><img id="viewImg" alt=""><p id="viewErr" hidden>Không tải được ảnh. Ảnh có thể đã hết hạn trên TikTok.</p><div class="actions"><a id="viewOpen" target="_blank" rel="noopener noreferrer">Mở ảnh gốc</a><button class="btn" type="button">Đóng</button></div></dialog>
+<!-- Lucian UX/UI Prompt #038 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#038 -->
+<div id="menu" class="u038-menu" role="menu" aria-label="Tin nhắn"><button id="menuVi" class="u038-mi" type="button" role="menuitem"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6h9M8 4v2M11 6c-.6 3.6-3.2 6.5-7 8M5.5 9.5c1.2 2 3 3.5 5.5 4.5M12.5 20l4-9.5 4 9.5M14 17h5"/></svg><span id="menuViText"></span></button><button id="menuCopy" class="u038-mi" type="button" role="menuitem"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5v-2a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></svg><span>Sao chép</span></button></div>
+<!-- Lucian UX/UI Prompt #435 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#435 -->
+<section id="toasts" class="u435-rg" aria-label="Thông báo" aria-live="polite"></section>
+<script type="module" src="/app.js"></script>
+</body>
+</html>
